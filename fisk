@@ -1,0 +1,115 @@
+//this is a simple sketch of fish swimming made in p5.js.
+
+function random(min, max) {
+    return Math.random() * (max - min) + min; // returns a float between min and max
+}
+
+// canvas dimensions
+let width = 1500;
+let height = 1000;
+
+let initialFishAmount = 50; // fish from the start
+let fishes; // variable to hold the Fishes object
+
+
+//-------------------------------------------SETUP--------------------------------------------------
+//setup function runs once at the beginning of the sketch, used to initialize variables and set up the canvas
+function setup() {
+    angleMode(DEGREES); // set angle mode to degrees for easier rotation of the fish
+    createCanvas(width, height);
+    fishes = new Fishes(initialFishAmount); // creates new fish objects and stores them in "let fishes"
+}
+
+//-------------------------------------------DRAW--------------------------------------------------
+function draw() {
+    background(20, 100, 200); // sets the background to blue
+    fishes.draw(); // calls draw method of the Fishes class to draw each fish on the canvas
+    fishes.move(); // calls move method of the Fishes class to update the position of each fish
+    fishes.moveToStart(); // calls moveToStart method to check if fish has gone off the edge of the canvas and moves them to the opposite side
+    
+}
+
+
+//----------------------------------------KlASSER--------------------------------------------
+// represents a single fish with properties for position, size, direction, and speed 
+class Fish {
+
+    constructor(xpos, ypos, size, direction) {
+        this.xpos = xpos;
+        this.ypos = ypos;
+        this.size = size;
+        this.direction = direction;
+        this.speed = 2;
+    }
+
+    //draws the fish as a triangle, rotated based on its direction
+    draw() {
+
+        fill("orange");
+        //push/pop bruges til at tegne hver fisk baseret på deres rotation i stedet for at rotere hele canvaset.
+        push(); // saves the current drawing state
+        translate(this.xpos, this.ypos); // moves the origin to the fish's position
+        rotate(this.direction); // rotates canvas based on fish's direction, so triangle will point in direction of movement
+        triangle(0, 0, -this.size, -this.size/2, -this.size, this.size/2); // draws triangle with point at the origin and base behind it, a simple fish shape
+        pop(); // restores the previous drawing state, so the next fish will be drawn without the previous transformations
+    }
+
+    // updates the position of the fish
+    move() {
+      //flytter fiskene fremad baseret på deres retning og hastighed
+        this.xpos += cos(this.direction) * this.speed;
+        this.ypos += sin(this.direction) * this.speed;
+    }
+
+    
+
+} 
+
+// represents a collection of fish, manages and draws multiple fish on the canvas
+class Fishes {
+    
+
+    fishArray = []; // holds all the fish objects
+
+    // creates specified number of fish with random positions and directions
+    constructor(amount) {
+        for (let i = 0; i < amount; i++) {
+            let xpos = random(0, width);
+            let ypos = random(0, height);
+            let size = 10;
+            let direction = random(0, 360);
+            this.fishArray.push(new Fish(xpos, ypos, size, direction)); // adds them to fishArray
+        }
+    }
+    // draws all fish in fishArray by calling their draw method
+    draw() {        
+        for (let i = 0; i < this.fishArray.length; i++) {
+            this.fishArray[i].draw();
+        }
+    }
+    // updates position of all fish in fishArray by calling their move method
+    move() {
+        for (let i = 0; i < this.fishArray.length; i++) {
+            this.fishArray[i].move();
+        }
+    }
+
+    //move fish to the opposite side of the canvas when they go off the edge
+    moveToStart() {
+        for (let i = 0; i < this.fishArray.length; i++) {
+            if (this.fishArray[i].xpos > width + this.fishArray[i].size) {
+                this.fishArray[i].xpos = 0 - this.fishArray[i].size;
+            }
+            if (this.fishArray[i].xpos < 0 - this.fishArray[i].size) {
+                this.fishArray[i].xpos = width + this.fishArray[i].size;
+            }
+            if (this.fishArray[i].ypos > height + this.fishArray[i].size) {
+                this.fishArray[i].ypos = 0 - this.fishArray[i].size;
+            }
+            if (this.fishArray[i].ypos < 0 - this.fishArray[i].size) {
+                this.fishArray[i].ypos = height + this.fishArray[i].size;
+            }
+        }
+    }
+
+}
